@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - Interview Questions Dashboard</title>
+    <link rel="stylesheet" href="style1.css" />
+    <style>
+      /* Sidebar Styles */
+      .dashboard-layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 260px;
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        padding: 2rem 0;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        overflow-y: auto;
+      }
+
+      .sidebar-logo {
+        padding: 0 1.5rem 2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 2rem;
+      }
+
+      .sidebar-logo h2 {
+        color: #ffffff;
+        font-size: 1.5rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+      }
+
+      .sidebar-logo-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+      }
+
+      .sidebar-nav {
+        padding: 0 0.75rem;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 12px;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        font-weight: 500;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .nav-item.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .nav-icon {
+        font-size: 1.25rem;
+      }
+
+      .main-content {
+        margin-left: 260px;
+        flex: 1;
+        background: #f8fafc;
+      }
+
+      .content-section {
+        display: none;
+      }
+
+      .content-section.active {
+        display: block;
+      }
+
+      /* Adjust existing header */
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+        }
+
+        .sidebar.mobile-open {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        .mobile-menu-btn {
+          display: block;
+          position: fixed;
+          top: 1rem;
+          left: 1rem;
+          z-index: 1001;
+          background: #667eea;
+          color: white;
+          border: none;
+          padding: 0.75rem;
+          border-radius: 8px;
+          cursor: pointer;
+        }
+      }
+
+      .mobile-menu-btn {
+        display: none;
+      }
+      .sidebar {
+        transition: transform 0.3s ease, width 0.3s ease;
+      }
+
+      .sidebar.collapsed {
+        width: 80px !important;
+        overflow-x: hidden;
+      }
+
+      .sidebar.collapsed .sidebar-logo {
+        padding: 0 0.5rem 2rem;
+      }
+
+      .sidebar.collapsed .sidebar-logo h2 {
+        justify-content: center;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .sidebar.collapsed .sidebar-logo h2 span {
+        display: none !important;
+      }
+
+      .sidebar.collapsed .sidebar-nav {
+        padding: 0 0.25rem;
+      }
+
+      .sidebar.collapsed .nav-item {
+        justify-content: center;
+        padding: 0.875rem 0.25rem;
+      }
+
+      .sidebar.collapsed .nav-item span:not(.nav-icon) {
+        display: none !important;
+      }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      .main-content {
+        transition: margin-left 0.3s ease;
+      }
+
+      .main-content.sidebar-collapsed {
+        margin-left: 80px;
+      }
+
+      /* Sidebar is now clickable to toggle */
+      .sidebar {
+        cursor: pointer;
+      }
+      
+      .sidebar:hover::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.02);
+        pointer-events: none;
+      }
+    </style>
+
+  </head>
+  <body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar" onclick="toggleSidebarCollapse()">
+        <div class="sidebar-logo">
+          <h2>
+            <div class="sidebar-logo-icon">🎯</div>
+            <span>Admin Panel</span>
+          </h2>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-item active" onclick="showSection('candidates')">
+            <span class="nav-icon">👥</span>
+            <span>Candidates</span>
+          </div>
+          <div class="nav-item" onclick="showSection('recordings')">
+            <span class="nav-icon">🎥</span>
+            <span>Recordings</span>
+          </div>
+          <div class="nav-item" onclick="showSection('settings')">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Candidates Section -->
+        <section class="content-section active" id="candidates-section">
+          <div class="header">
+            <h1>👥 Candidates Management</h1>
+            <p>Manage and view all candidate interview data</p>
+          </div>
+
+          <div class="stats-bar">
+            <div class="stat-card">
+              <div class="stat-number" id="totalUsers">0</div>
+              <div class="stat-label">Total Candidates</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="totalQuestions">0</div>
+              <div class="stat-label">Total Questions Generated</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="search-box">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by name, email, or skills..."
+              />
+              <span class="search-icon">🔍</span>
+            </div>
+            <button class="refresh-btn" onclick="loadUserData()">🔄 Refresh</button>
+            <button class="export-btn" onclick="exportData()">📥 Export CSV</button>
+            <button class="upload-btn" onclick="openUploadModal()">
+              📤 Upload Resume
+            </button>
+            <button class="login-code-btn" onclick="openLoginCodeModal()">
+              🔑 Generate Login Code
+            </button>
+            <button class="delete-selected-btn" onclick="deleteSelected()">
+              🗑️ Delete Selected
+            </button>
+            <button class="delete-all-btn" onclick="deleteAll()">
+              ⚠️ Delete All
+            </button>
+            <button
+              class="dashboard-btn"
+              onclick="window.location.href='https://agent.intelligens.app/interview/admin-dashboard.html'"
+            >
+              📊 Admin Dashboards
+            </button>
+          </div>
+
+          <div class="container">
+            <div class="loading" id="loading">
+              <div class="spinner"></div>
+              <p>Loading candidate data from Airtable...</p>
+            </div>
+
+            <div class="user-grid" id="userGrid"></div>
+
+            <div class="empty-state" id="emptyState" style="display: none">
+              <div class="empty-state-icon">📋</div>
+              <h3>No Candidates Found</h3>
+              <p>No candidate data available yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recordings Section -->
+        <section class="content-section" id="recordings-section">
+          <div class="header">
+            <h1>🎥 Interview Recordings</h1>
+            <p>Review and manage candidate interview sessions</p>
+          </div>
+
+          <div class="container">
+            <div class="user-grid" id="recordingsGrid"></div>
+          </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section class="content-section" id="settings-section">
+          <div class="header">
+            <h1>⚙️ Settings</h1>
+            <p>Configure dashboard preferences and system settings</p>
+          </div>
+
+          <div class="container">
+            <div style="padding: 2rem; background: white; border-radius: 16px; margin: 2rem;">
+              <h3 style="color: #1e293b; margin-bottom: 1rem;">System Information</h3>
+              <p style="color: #64748b; line-height: 1.6;">
+                <strong>Dashboard Version:</strong> 2.0<br>
+                <strong>API Status:</strong> <span style="color: #10b981;">● Connected</span><br>
+                <strong>Database:</strong> MongoDB (GridFS)<br>
+                <strong>Storage:</strong> Cloud Storage Enabled
+              </p>
+              <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e2e8f0;">
+              <h3 style="color: #1e293b; margin-bottom: 1rem;">Quick Actions</h3>
+              <button class="refresh-btn" onclick="clearCache()">🗑️ Clear Cache</button>
+              <button class="export-btn" onclick="downloadLogs()">📥 Download Logs</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- All existing modals remain the same -->
+    <!-- View Details Modal -->
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">Candidate Details</h2>
+          <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+      <div class="modal-content" style="max-width: 600px">
+        <div class="modal-header">
+          <h2>📤 Upload New Resume</h2>
+          <button class="close-btn" onclick="closeUploadModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="upload-area-modal" id="uploadAreaModal">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Click to upload or drag and drop</div>
+            <div class="upload-hint">PDF, DOC, DOCX (Max 10MB)</div>
+            <input
+              type="file"
+              id="fileInputModal"
+              accept=".pdf,.doc,.docx"
+              style="display: none"
+            />
+          </div>
+
+          <div class="file-info-modal" id="fileInfoModal">
+            <span class="file-name" id="fileNameModal"></span>
+            <button class="remove-btn-modal" id="removeBtnModal">Remove</button>
+          </div>
+
+          <button class="generate-btn-modal" id="generateBtnModal">
+            Generate Interview Questions
+          </button>
+
+          <div class="loading-modal" id="loadingModal">
+            <div class="spinner"></div>
+            <p>Processing resume and generating interview questions...</p>
+          </div>
+
+          <div class="success-message" id="successMessage">
+            <div style="font-size: 3em; margin-bottom: 15px">✅</div>
+            <h3>Resume Processed Successfully!</h3>
+            <p>The candidate data has been added to Airtable.</p>
+          </div>
+
+          <div class="error-message" id="errorMessage"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Code Modal -->
+    <div class="modal" id="loginCodeModal">
+      <div class="modal-content" style="max-width: 500px">
+        <div class="modal-header">
+          <h2>🔑 Generate Login Code</h2>
+          <button class="close-btn" onclick="closeLoginCodeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="candidateName">Candidate Name (Optional):</label>
+            <input type="text" id="candidateName" placeholder="Enter name" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px;">
+          </div>
+          <button class="generate-btn-modal show" onclick="generateLoginCode()" id="generateCodeBtn">Generate Code</button>
+          
+          <div id="generatedCodeContainer" style="display: none; margin-top: 20px; padding: 20px; background: #f0fdf4; border-radius: 12px; text-align: center; border: 1px solid #bbf7d0;">
+            <p style="color: #166534; font-weight: 600; margin-bottom: 10px;">Login Code Generated:</p>
+            <div id="displayCode" style="font-size: 2rem; font-weight: 800; color: #15803d; letter-spacing: 4px; margin-bottom: 15px;"></div>
+            <button onclick="copyCode()" class="refresh-btn" style="width: auto; padding: 8px 16px;">Copy Code</button>
+          </div>
+          
+          <div id="loginCodeError" class="error-message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regenerate Interview Modal -->
+    <div class="modal" id="regenerateModal">
+      <div class="modal-content" style="max-width: 900px">
+        <div class="modal-header">
+          <h2>🔄 Regenerate AI Interview Questions</h2>
+          <button class="close-btn" onclick="closeRegenerateModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="regenerate-section">
+            <h3>📋 Current Interview Questions</h3>
+            <div id="currentQuestions" class="current-questions-display"></div>
+          </div>
+
+          <div class="regenerate-section">
+            <h3>✏️ Enter Prompt for New Questions</h3>
+            <textarea
+              id="regeneratePrompt"
+              class="regenerate-prompt"
+              placeholder="Enter your prompt to customize the interview questions. For example: 'Focus more on leadership skills and project management' or 'Add questions about specific technologies like React and Node.js'"
+              rows="4"
+            ></textarea>
+          </div>
+
+          <button class="generate-btn-modal show" id="regenerateBtn">
+            🔄 Regenerate Interview Questions
+          </button>
+
+          <div class="loading-modal" id="regenerateLoading">
+            <div class="spinner"></div>
+            <p>Generating new interview questions...</p>
+          </div>
+
+          <div class="success-message" id="regenerateSuccess">
+            <div style="font-size: 3em; margin-bottom: 15px">✅</div>
+            <h3>Questions Regenerated Successfully!</h3>
+            <p>The interview questions have been updated.</p>
+          </div>
+
+          <div class="error-message" id="regenerateError"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Candidate Modal -->
+    <div class="modal" id="editModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit Candidate</h2>
+          <button class="close-btn" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="editForm" class="edit-form">
+            <div class="form-row">
+              <label for="editName">Name:</label>
+              <input type="text" id="editName" name="Name" required />
+            </div>
+            <div class="form-row">
+              <label for="editEmail">Email:</label>
+              <input type="email" id="editEmail" name="email" required />
+            </div>
+            <div class="form-row">
+              <label for="editPhone">Phone:</label>
+              <input type="tel" id="editPhone" name="number" />
+            </div>
+            <div class="form-row">
+              <label for="editProfession">Profession:</label>
+              <input type="text" id="editProfession" name="profession" />
+            </div>
+            <div class="form-row">
+              <label for="editEducation">Education:</label>
+              <div class="textarea-wrapper">
+                <textarea
+                  id="editEducation"
+                  name="education"
+                  rows="2"
+                ></textarea>
+                <button
+                  type="button"
+                  class="expand-btn"
+                  onclick="expandTextarea('editEducation')"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="editExperience">Experience:</label>
+              <div class="textarea-wrapper">
+                <textarea
+                  id="editExperience"
+                  name="Experience"
+                  rows="2"
+                ></textarea>
+                <button
+                  type="button"
+                  class="expand-btn"
+                  onclick="expandTextarea('editExperience')"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="editSkills">Skills (comma separated):</label>
+              <div class="textarea-wrapper">
+                <textarea id="editSkills" name="skills" rows="2"></textarea>
+                <button
+                  type="button"
+                  class="expand-btn"
+                  onclick="expandTextarea('editSkills')"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="editProjects">Projects:</label>
+              <div class="textarea-wrapper">
+                <textarea id="editProjects" name="Project" rows="2"></textarea>
+                <button
+                  type="button"
+                  class="expand-btn"
+                  onclick="expandTextarea('editProjects')"
+                >
+                  ⛶
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="editInterviewURL">Interview URL:</label>
+              <input type="url" id="editInterviewURL" name="Interview_url" />
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                class="cancel-btn"
+                onclick="closeEditModal()"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="save-btn">Save</button>
+            </div>
+          </form>
+          <div class="error-message" id="editError"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Textarea Overlay -->
+    <div id="fullscreenOverlay" class="fullscreen-textarea-overlay">
+      <button class="close-fullscreen" onclick="closeFullscreen()">
+        Close
+      </button>
+      <textarea id="fullscreenTextarea"></textarea>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script>
+      // Section switching functionality
+      function showSection(sectionName) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+          section.classList.remove('active');
+        });
+
+        // Remove active class from all nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.classList.remove('active');
+        });
+
+        // Show selected section
+        document.getElementById(sectionName + '-section').classList.add('active');
+
+        // Add active class to clicked nav item
+        event.target.closest('.nav-item').classList.add('active');
+
+        // Close mobile menu if open
+        if (window.innerWidth <= 768) {
+          document.getElementById('sidebar').classList.remove('mobile-open');
+        }
+      }
+
+      // Mobile sidebar toggle
+      function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('mobile-open');
+      }
+
+      // Settings functions
+      function clearCache() {
+        if (confirm('Clear browser cache for this dashboard?')) {
+          localStorage.clear();
+          sessionStorage.clear();
+          alert('✅ Cache cleared! Please refresh the page.');
+        }
+      }
+
+      function downloadLogs() {
+        alert('📥 Log download feature coming soon!');
+      }
+    </script>
+    <script>
+      // Sidebar collapse/expand toggle
+      function toggleSidebarCollapse() {
+        const sidebar = document.getElementById("sidebar");
+        const mainContent = document.querySelector(".main-content");
+        const toggleBtn = document.getElementById("sidebarToggle");
+        
+        sidebar.classList.toggle("collapsed");
+        mainContent.classList.toggle("sidebar-collapsed");
+        toggleBtn.classList.toggle("collapsed");
+      }
+    </script>
+  </body>
+</html>
